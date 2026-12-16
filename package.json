@@ -1,0 +1,14 @@
+{
+  "name": "jpg-to-pdf-converter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "6.4.8",
+    "pdf-lib": "1.17.1"
+  }
+}
