@@ -1,0 +1,77 @@
+---
+const tool = "jpg-to-pdf";
+const title = "JPG to PDF converter";
+const description = "Combine photos or scans into one PDF. Choose the order before downloading.";
+const qr = tool === 'qr-code-generator';
+const compressor = tool === 'image-compressor';
+const background = tool === 'background-remover';
+const merge = tool === 'pdf-merger';
+const multiple = !qr && !background;
+const accept = merge ? '.pdf' : 'image/jpeg,image/png,image/webp,image/avif';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title} | Build With Stephen</title><meta name="description" content={description}/>
+</head>
+<body data-tool={tool}>
+<header><div class="shell"><a href="/">Build With Stephen</a></div></header>
+<main class="shell">
+  <h1>{title}</h1><p class="intro">{description}</p>
+  <form id="form">
+    {qr ? <>
+      <label>Website URL or text<textarea id="qr-text" rows="3" required maxlength="2048" placeholder="https://example.com"></textarea></label>
+      <label>Image size<select id="qr-size"><option value="512">512 × 512 px</option><option value="1024">1024 × 1024 px</option></select></label>
+    </> : <>
+      <label class="picker">Choose {merge ? 'PDF files' : multiple ? 'images' : 'an image'}<input id="files" type="file" accept={accept} multiple={multiple}/></label>
+      <ol id="queue" aria-label="Selected files"></ol>
+    </>}
+    {compressor && <div class="options">
+      <label>Output format<select id="format"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
+      <label>Max size in KB<input id="target" type="number" min="1" max="100000" placeholder="100"/></label>
+      <label>Width in pixels<input id="width" type="number" min="1" max="8192" placeholder="Auto"/></label>
+      <label>Height in pixels<input id="height" type="number" min="1" max="8192" placeholder="Auto"/></label>
+    </div>}
+    {background && <p class="note">The first run downloads the AI model. The image is processed on this device.</p>}
+    <button class="primary">{qr ? 'Generate QR code' : compressor ? 'Process images' : merge ? 'Merge PDFs' : background ? 'Remove background' : 'Create PDF'}</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="results" aria-label="Download results"></section>
+</main>
+<script>
+  import '../tools.js';
+</script>
+</body></html>
+<style>
+  :global(*){box-sizing:border-box}
+  :global(body){margin:0;background:#f3f5fc;color:#131c39;font:1rem/1.5 system-ui,sans-serif}
+  .shell{width:min(92%,52rem);margin-inline:auto}
+  header{background:white;border-bottom:1px solid #d8dff1}
+  header div{display:flex;justify-content:space-between;gap:1rem;padding-block:1rem}
+  header a{color:#1c3ac2;text-decoration:none;font-weight:720}
+  main{padding-block:clamp(2rem,7vw,4rem)}
+  h1{font-size:clamp(2.35rem,7vw,4.3rem);line-height:1.02;letter-spacing:-.06em;margin:0}
+  .intro,.note{color:#495575}
+  form,:global(.result){background:white;border:1px solid #d8dff1;border-radius:1rem;padding:clamp(1rem,4vw,2rem);margin-top:1rem}
+  label{display:grid;gap:.4rem;font-weight:700}
+  input,select,textarea,button,:global(.download){font:inherit;border:1px solid #acbad9;border-radius:.55rem;padding:.6rem .8rem;color:#131c39;background:white}
+  input,select,textarea{width:100%;min-width:0}
+  textarea{resize:vertical}
+  textarea + *{margin-top:.4rem}
+  label + label,.primary,.options{margin-top:1rem}
+  .picker{border:1px dashed #8394c9;border-radius:.75rem;padding:1rem;background:#f7f8ff}
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.25rem,1fr));gap:.75rem}
+  .options label{margin:0}
+  button,:global(.download){cursor:pointer;font-weight:700}
+  .primary,:global(.download){background:#2147d6;color:white;border-color:#2147d6;text-decoration:none;display:inline-block}
+  :global(button:disabled){opacity:.5;cursor:default}
+  :global(:focus-visible){outline:3px solid #6c82df;outline-offset:3px}
+  #queue:empty{display:none}
+  #queue{padding:0;list-style:none}
+  :global(.file-row){display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;padding:.55rem 0;border-bottom:1px solid #d8dff1}
+  :global(.file-row span){flex:1;min-width:9rem;overflow-wrap:anywhere}
+  :global(.file-row button){font:inherit;background:white;border:1px solid #acbad9;border-radius:.4rem;padding:.3rem .5rem}
+  :global(.result){display:grid;justify-items:start;gap:.55rem;overflow-wrap:anywhere}
+  :global(.result img){max-width:100%;max-height:20rem;background:conic-gradient(#eee 25%,white 0 50%,#eee 0 75%,white 0) 0 0/1rem 1rem;border:1px solid #d8dff1;border-radius:.4rem}
+</style>
